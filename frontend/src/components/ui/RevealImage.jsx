@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useMotionValue, useSpring } from "framer-motion";
 
 export const RevealImage = ({ src, overlaySrc, className }) => {
   const [isHovered, setIsHovered] = useState(false);

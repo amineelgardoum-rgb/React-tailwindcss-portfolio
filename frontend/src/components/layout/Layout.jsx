@@ -1,23 +1,19 @@
-import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import { CustomCursor } from '../ui/CustomCursor';
-import { Navbar } from './Navbar';
-import { MobileMenu } from './MobileMenu';
-import { useIsTouchDevice } from '../ui/MobileTouch'; 
-import { Background } from '../ui/Background';
+import { useEffect } from "react";
+import { Navbar } from "./Navbar";
 
-export const Layout = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const isTouchDevice = useIsTouchDevice();
+export const Layout = ({ children }) => {
+  useEffect(() => {
+    const initialSection = document.getElementById(window.location.hash.slice(1));
+    initialSection?.scrollIntoView({ behavior: "instant" });
+  }, []);
 
   return (
-    <div className="relative min-h-screen w-full">
-      {!isTouchDevice && <CustomCursor />}
-      <Background />
-      <Navbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-      <MobileMenu menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-      <main className="relative z-10 w-full pt-16">
-        <Outlet />
+    <div className="site-layout">
+      <div className="ambient-background" aria-hidden="true" />
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <Navbar />
+      <main id="main-content" className="site-wrap landing-page" tabIndex={-1}>
+        {children}
       </main>
     </div>
   );

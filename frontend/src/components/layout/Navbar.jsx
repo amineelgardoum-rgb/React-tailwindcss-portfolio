@@ -1,70 +1,107 @@
-import { Link, NavLink } from "react-router-dom";
-import { useTheme } from "../../context/ThemeContext";
-import { Sun, Moon, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDownToLine, ArrowUp, Menu, Moon, Sun, X } from "lucide-react";
+import { useTheme } from "../../context/useTheme";
 
-const navLinkClass = ({ isActive }) =>
-  `relative py-1 text-sm font-medium cursor-none transition-colors duration-200 after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-0 after:rounded-full after:bg-green-500 after:transition-all after:duration-300 after:ease-in-out ${
-    isActive
-      ? "text-green-600 dark:text-green-400 font-bold after:w-full"
-      : "text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 after:hover:w-full"
-  }`;
+const links = [
+  { href: "#home", label: "Home" },
+  { href: "#projects", label: "Projects" },
+  { href: "#about", label: "About" },
+  { href: "#skills", label: "Skills" },
+  { href: "#certifications", label: "Certifications" },
+  { href: "#contact", label: "Contact" },
+];
 
-export const Navbar = ({ menuOpen, setMenuOpen }) => {
+function NavigationLinks({ current, onClick }) {
+  return links.map(({ href, label }) => (
+    <a key={href} href={href} aria-current={current === href ? "location" : undefined} onClick={onClick}>{label}</a>
+  ));
+}
+
+function ResumeLink({ onClick }) {
+  return (
+    <a className="outline-button resume-link" href="/docs/amine_cv.pdf" download onClick={onClick}>
+      Résumé <ArrowDownToLine size={15} aria-hidden="true" />
+    </a>
+  );
+}
+
+export const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [current, setCurrent] = useState("#home");
+  const header = useRef(null);
+  const menuButton = useRef(null);
+  const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const sections = links.map(({ href }) => document.getElementById(href.slice(1)));
+    let frame;
+    function update() {
+      const readingLine = header.current.offsetHeight + window.innerHeight * .2;
+      const section = sections.findLast((element) => element && element.getBoundingClientRect().top <= readingLine);
+      setCurrent(section ? `#${section.id}` : "#home");
+      frame = undefined;
+    }
+    function schedule() {
+      if (frame === undefined) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  function handleKeyDown(event) {
+    if (event.key === "Escape" && menuOpen) {
+      closeMenu();
+      menuButton.current?.focus();
+    }
+  }
 
   return (
-    <nav className="fixed top-0 w-full z-[60] bg-[rgba(255,255,255,0.8)] dark:bg-[rgba(10,10,10,0.8)] backdrop-blur-lg border-b border-gray-200 dark:border-white/10 shadow-lg transition-colors duration-300">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <Link
-            to="/home"
-            className="group font-mono text-xl font-bold text-gray-900 dark:text-white cursor-none hover:-translate-y-1 transition-all hover:scale-110 ease-in-out duration-500"
+    <header ref={header} className="site-header" onKeyDown={handleKeyDown}>
+      <div className="site-wrap header-inner">
+        <a className="wordmark" href="#home" onClick={closeMenu}>
+          <span className="wordmark-mark" aria-hidden="true">A<span>.</span></span>
+          Amine El Gardoum
+        </a>
+        <nav aria-label="Main navigation" className="desktop-nav">
+          <NavigationLinks current={current} />
+        </nav>
+        <div className="header-actions">
+          <a className="icon-button back-to-top" href="#home" aria-label="Back to top" title="Back to top" hidden={current === "#home"} onClick={closeMenu}>
+            <ArrowUp size={19} aria-hidden="true" />
+          </a>
+          <ResumeLink />
+          <button
+            className="icon-button"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           >
-            <span className="transition-all duration-300 group-hover:text-green-500">
-              Amine
-            </span>
-            <span className="text-green-600 dark:text-green-400">.</span>
-            <span className="text-green-600 dark:text-green-400">ELGARDOUM</span>
-          </Link>
-
-          <div className="flex items-center space-x-6">
-            <div className="hidden md:flex items-center space-x-8">
-              <NavLink to="/about" className={navLinkClass}>
-                About
-              </NavLink>
-              <NavLink to="/projects" className={navLinkClass}>
-                Projects
-              </NavLink>
-              <NavLink to="/contact" className={navLinkClass}>
-                Contact
-              </NavLink>
-              <a
-                href="/docs/amine_cv.pdf"
-                download
-                className="rounded-full border border-green-500/60 bg-transparent px-4 py-2 text-sm font-semibold text-green-600 dark:text-green-400 cursor-none transition-all duration-300 ease-in-out hover:bg-green-500 hover:text-black hover:shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:-translate-y-0.5"
-              >
-                Resume
-              </a>
-            </div>
-
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all cursor-none relative z-50"
-              aria-label="Toggle Theme"
-            >
-              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-
-            <button
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 text-gray-900 dark:text-white cursor-none transition-transform duration-300 z-50"
-              aria-label={menuOpen ? "Close Menu" : "Open Menu"}
-            >
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button
+            ref={menuButton}
+            className="icon-button menu-toggle"
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-controls="mobile-navigation"
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </div>
-    </nav>
+      <nav id="mobile-navigation" className="site-wrap mobile-nav" aria-label="Mobile navigation" hidden={!menuOpen}>
+        <NavigationLinks current={current} onClick={closeMenu} />
+        <ResumeLink onClick={closeMenu} />
+      </nav>
+    </header>
   );
 };

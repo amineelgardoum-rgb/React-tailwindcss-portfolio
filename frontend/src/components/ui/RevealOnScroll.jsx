@@ -1,35 +1,30 @@
 import { useEffect, useRef } from "react";
 
-export const RevealOnScroll = ({ children }) => {
+export const RevealOnScroll = ({ children, className = "" }) => {
   const ref = useRef(null);
 
   useEffect(() => {
-    // --- START: This check is important ---
     const element = ref.current;
-    if (!element) return;
-    // --- END: This check is important ---
+    if (!element || !window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          element.classList.add("visible");
-          observer.unobserve(element); // Optional: Stop observing after it's visible
-        }
-      },
-      { threshold: 0.2, rootMargin: "0px 0px -50px 0px" }
-    );
+    const bounds = element.getBoundingClientRect();
+    if (bounds.top < window.innerHeight - 24 && bounds.bottom > 0) return;
+
+    element.dataset.reveal = "waiting";
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        element.dataset.reveal = "shown";
+        observer.disconnect();
+      }
+    }, { rootMargin: "0px 0px -24px 0px" });
 
     observer.observe(element);
+    return () => {
+      observer.disconnect();
+      delete element.dataset.reveal;
+    };
+  }, []);
 
-    // Cleanup
-    return () => observer.disconnect();
-    
-    // --- CRITICAL FIX: Add the dependency array ---
-  }, []); // <--- Add this empty array!
-
-  return (
-    <div ref={ref} className="reveal">
-      {children}
-    </div>
-  );
+  return <div ref={ref} className={`scroll-reveal ${className}`}>{children}</div>;
 };
