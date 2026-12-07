@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 
-export const ProjectCard = ({ project, featured = false, loading = "lazy" }) => {
+export const ProjectCard = ({ project, loading = "lazy" }) => {
   const hasLink = project.link && project.link !== "#";
   const action = project.category === "Notes" ? "Open the notes" : "View project";
   const title = project.title.replace(/\.$/, "");
@@ -12,27 +12,25 @@ export const ProjectCard = ({ project, featured = false, loading = "lazy" }) => 
       </div>
       <div className="project-caption">
         <div>
+          <p className="project-category">{project.category}</p>
           <h3>{title}</h3>
-          {featured && <p className="project-category">{project.category}</p>}
         </div>
         {hasLink && (
           <a
             href={project.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="project-link icon-button"
+            className="project-link"
             aria-label={`${action} – ${title} (opens in a new tab)`}
           >
-            <ArrowUpRight size={21} aria-hidden="true" />
+            <ArrowUpRight size={20} aria-hidden="true" />
           </a>
         )}
       </div>
       <p className="project-description">{project.description}</p>
-      {!featured && (
-        <ul className="project-skills" aria-label="Technologies">
-          {project.skills.map((skill) => <li key={skill}>{skill}</li>)}
-        </ul>
-      )}
+      <ul className="project-skills" aria-label="Technologies">
+        {project.skills.map((skill) => <li key={skill}>{skill}</li>)}
+      </ul>
     </article>
   );
 };

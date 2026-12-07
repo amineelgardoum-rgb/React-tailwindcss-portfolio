@@ -2,6 +2,8 @@
 
 A modern, full-stack personal portfolio website built with React and Tailwind CSS, featuring an AI-powered chatbot assistant backed by a RAG (Retrieval-Augmented Generation) pipeline.
 
+[![Frontend CI/CD](https://github.com/amineelgardoum-rgb/React-tailwindcss-portfolio/actions/workflows/frontend-ci-cd.yml/badge.svg)](https://github.com/amineelgardoum-rgb/React-tailwindcss-portfolio/actions/workflows/frontend-ci-cd.yml)
+
 ![Frontend](docs/assets/frontend.png)
 
 ---
@@ -135,11 +137,29 @@ To customize the chatbot for your own portfolio, update `rag_text_info.txt` and 
 
 ### Frontend (Netlify)
 
-The project includes a `netlify.toml` for seamless Netlify deployment. Connect your repository on Netlify and it will auto-deploy on every push.
+The project includes a `netlify.toml` for Netlify builds. If you use the GitHub Actions pipeline below, disable Netlify's own automatic production deploys so the validated artifact is the single source of truth.
 
 ```toml
 # netlify.toml handles SPA redirects automatically
 ```
+
+#### CI/CD pipeline
+
+`.github/workflows/frontend-ci-cd.yml` runs on every push to `main`, every pull request targeting `main`, and manual dispatch:
+
+1. Installs the locked frontend dependencies with `npm ci`.
+2. Runs `npm run lint`.
+3. Runs `npm run build`.
+4. On a successful push to `main` only, deploys the validated `frontend/dist` artifact to Netlify production. Manual dispatches from `main` deploy too.
+
+Add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Where to find it |
+|---|---|
+| `NETLIFY_AUTH_TOKEN` | Netlify → User settings → Applications → Personal access tokens |
+| `NETLIFY_SITE_ID` | Netlify → Site configuration → General → Site information → Site ID |
+
+If the Netlify GitHub integration still builds the site, disable its automatic production deploys (**Site configuration → Build & deploy → Continuous deployment → Stop builds**) so the validated Actions artifact is the only production source. To block merges without a green run, enable branch protection for `main` and require the `Validate frontend` check.
 
 ### Backend
 

@@ -84,7 +84,7 @@ const CertificateCarousel = ({ certificates }) => {
             const active = position === cursor.position;
             return (
               <div key={`${copy}-${certificate.role}`} className="certificate-slide" data-placement={active ? "current" : "preview"}>
-                <img src={certificate.image} alt="" loading="lazy" decoding="async" />
+                <img src={certificate.image} alt="" loading={active ? "eager" : "lazy"} decoding="async" />
               </div>
             );
           }))}
@@ -121,9 +121,12 @@ const CertificateCarousel = ({ certificates }) => {
 };
 
 export const Certificates = () => (
-  <section id="certifications" className="landing-section" aria-labelledby="certificates-title" tabIndex={-1}>
+  <section id="certifications" className="landing-section section-frame" aria-labelledby="certificates-title" tabIndex={-1}>
     <RevealOnScroll>
-      <div className="section-heading"><h2 id="certificates-title">Certifications<span>.</span></h2></div>
+      <div className="section-heading">
+        <h2 id="certificates-title">Certifications<span>.</span></h2>
+        <p>Verified course credentials from DataCamp and MongoDB.</p>
+      </div>
     </RevealOnScroll>
     <RevealOnScroll><CertificateCarousel certificates={aboutInfo.certification} /></RevealOnScroll>
   </section>

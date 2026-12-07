@@ -9,7 +9,8 @@ const profiles = [
 ];
 
 export const Footer = () => (
-  <footer>
+  <footer className="contact-footer">
+    <p className="footer-label">Elsewhere</p>
     <ul className="contact-profiles" aria-label="Social profiles">
       {profiles.map(({ name, icon, href }) => (
         <li key={name}>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowUp, Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "../../context/useTheme";
+import { BrandMark } from "../ui/BrandMark";
 
 const links = [
   { href: "#home", label: "Home" },
@@ -64,10 +65,14 @@ export const Navbar = () => {
 
   return (
     <header ref={header} className="site-header" onKeyDown={handleKeyDown}>
+      <div className="scroll-progress" aria-hidden="true" />
       <div className="site-wrap header-inner">
-        <a className="wordmark" href="#home" onClick={closeMenu}>
-          <span className="wordmark-mark" aria-hidden="true">A<span>.</span></span>
-          Amine El Gardoum
+        <a className="wordmark" href="#home" onClick={closeMenu} aria-label="Amine El Gardoum — home">
+          <BrandMark />
+          <span className="wordmark-name">
+            <span className="wordmark-text">Amine El Gardoum</span>
+            <span className="wordmark-dot" aria-hidden="true">.</span>
+          </span>
         </a>
         <nav aria-label="Main navigation" className="desktop-nav">
           <NavigationLinks current={current} />
@@ -82,6 +87,7 @@ export const Navbar = () => {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>

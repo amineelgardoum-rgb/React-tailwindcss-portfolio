@@ -1,43 +1,104 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
     <meta
       name="description"
-      content="Portfolio of Amine El Gardoum — AI & Data Engineering student building robust data pipelines and intelligent systems."
+      content="Portfolio of Amine El Gardoum — AI & Data Engineering student building streaming lakehouses, RAG systems, and data pipelines."
     />
     <meta name="author" content="Amine El Gardoum" />
-    <meta
-      name="theme-color"
-      content="#141c17"
-      media="(prefers-color-scheme: dark)"
-    />
-    <meta name="theme-color" content="#f5f4ed" />
+    <meta name="theme-color" content="#050a07" />
+    <link rel="canonical" href="https://amineelgardoum.netlify.app/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Amine El Gardoum" />
     <meta
       property="og:title"
       content="Amine El Gardoum — Data/AI Engineering"
     />
     <meta
       property="og:description"
-      content="Building robust data pipelines and intelligent systems that turn raw data into actionable insights."
+      content="Building streaming lakehouses, RAG systems, and the pipelines that turn raw data into working systems."
     />
     <meta property="og:url" content="https://amineelgardoum.netlify.app/" />
+    <meta property="og:image" content="https://amineelgardoum.netlify.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Amine El Gardoum — Data & AI Engineering, with portrait and lime monogram."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Amine El Gardoum — Data/AI Engineering" />
+    <meta
+      name="twitter:description"
+      content="Building streaming lakehouses, RAG systems, and the pipelines that turn raw data into working systems."
+    />
+    <meta name="twitter:image" content="https://amineelgardoum.netlify.app/og-image.png" />
     <title>Amine El Gardoum — Data/AI Portfolio</title>
+    <link
+      rel="preload"
+      href="/fonts/bricolage-grotesque-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem("theme");
-          var prefersDark = window.matchMedia(
-            "(prefers-color-scheme: dark)"
-          ).matches;
-          if (stored === "dark" || (!stored && prefersDark)) {
-            document.documentElement.classList.add("dark");
+          if (localStorage.getItem("theme") === "light") {
+            document.documentElement.classList.remove("dark");
+            document
+              .querySelector('meta[name="theme-color"]')
+              ?.setAttribute("content", "#edf4ea");
           }
         } catch (e) {}
       })();
+    </script>
+    <noscript>
+      <style>
+        .scroll-reveal {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+      </style>
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Amine El Gardoum",
+        "url": "https://amineelgardoum.netlify.app/",
+        "jobTitle": "AI & Data Engineering Student",
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "ENSAH" },
+        "sameAs": [
+          "https://github.com/amineelgardoum-rgb",
+          "https://www.linkedin.com/in/amine-el-gardoum-491a82333",
+          "https://x.com/AMINE44467019"
+        ],
+        "knowsAbout": [
+          "Data Engineering",
+          "Artificial Intelligence",
+          "Machine Learning",
+          "Apache Kafka",
+          "Apache Airflow",
+          "dbt",
+          "PyTorch",
+          "Microsoft Azure"
+        ]
+      }
     </script>
   </head>
   <body>

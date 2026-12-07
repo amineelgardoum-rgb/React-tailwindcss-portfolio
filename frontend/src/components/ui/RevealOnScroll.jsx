@@ -1,30 +1,47 @@
 import { useEffect, useRef } from "react";
 
-export const RevealOnScroll = ({ children, className = "" }) => {
+let observer;
+
+function getObserver() {
+  if (!observer) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+  }
+  return observer;
+}
+
+export const RevealOnScroll = ({ children, className = "", delay = 0 }) => {
   const ref = useRef(null);
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || !window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!element) return;
 
-    const bounds = element.getBoundingClientRect();
-    if (bounds.top < window.innerHeight - 24 && bounds.bottom > 0) return;
+    if (typeof IntersectionObserver === "undefined") {
+      element.classList.add("is-visible");
+      return;
+    }
 
-    element.dataset.reveal = "waiting";
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        element.dataset.reveal = "shown";
-        observer.disconnect();
-      }
-    }, { rootMargin: "0px 0px -24px 0px" });
-
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      delete element.dataset.reveal;
-    };
+    const revealObserver = getObserver();
+    revealObserver.observe(element);
+    return () => revealObserver.unobserve(element);
   }, []);
 
-  return <div ref={ref} className={`scroll-reveal ${className}`}>{children}</div>;
+  return (
+    <div
+      ref={ref}
+      className={`scroll-reveal ${className}`.trim()}
+      style={delay ? { "--reveal-delay": `${delay}ms` } : undefined}
+    >
+      {children}
+    </div>
+  );
 };

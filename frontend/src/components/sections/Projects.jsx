@@ -19,7 +19,7 @@ export const Projects = () => {
   const [active, setActive] = useState(featured);
 
   return (
-    <section id="projects" className="landing-section" aria-labelledby="projects-title" tabIndex={-1}>
+    <section id="projects" className="landing-section section-frame" aria-labelledby="projects-title" tabIndex={-1}>
       <RevealOnScroll>
         <div className="section-heading">
           <h2 id="projects-title">Projects<span>.</span></h2>
@@ -43,8 +43,8 @@ export const Projects = () => {
       <div id="project-gallery">
         <div className={`gallery-results${active === featured ? " gallery-featured" : ""}`} key={active.name}>
           {active.projects.map((project, index) => (
-            <RevealOnScroll key={project.id}>
-              <ProjectCard project={project} featured={active === featured} loading={index < 2 ? "eager" : "lazy"} />
+            <RevealOnScroll key={project.id} delay={Math.min(index, 4) * 55}>
+              <ProjectCard project={project} loading={index < 2 ? "eager" : "lazy"} />
             </RevealOnScroll>
           ))}
         </div>
